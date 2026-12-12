@@ -1523,9 +1523,17 @@ def scan_resource(
 
     results_cache_index = ''
     if use_cached_results and is_file:
-        # compute results_cache_index
+        # compute results_cache_index, including a fingerprint of the
+        # scanners scan options: cached results are only valid for scans
+        # run with the same options (for example, license matches only
+        # contain matched text when the --license-text option is used)
         filename = commoncode.fileutils.file_name(location)
-        results_cache_index = results_cache.compute_results_cache_index(location=location, filename=filename)
+        scanners_fingerprint = results_cache.compute_scanners_fingerprint(scanners)
+        results_cache_index = results_cache.compute_results_cache_index(
+            location=location,
+            filename=filename,
+            scanners_fingerprint=scanners_fingerprint,
+        )
 
         # update `results` with cached data or add scanner to scanners_to_run if no
         # cache data is available
